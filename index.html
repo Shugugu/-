@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>籤籤進食中</title>
+<style>
+:root{--bg:#fff7f0;--card:#fff;--tx:#2b2220;--mut:#8a7a72;--or:#f97316;--or2:#fed7aa;--bl:#2563eb;--bd:#f1e2d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1512;--card:#2a201b;--tx:#f5ebe4;--mut:#b09f95;--or2:#5a3418;--bd:#3d2e26}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh}
+header{background:var(--or);color:#fff;text-align:center;font-weight:700;font-size:18px;padding:14px;border-radius:0 0 24px 24px;position:relative}
+header button{position:absolute;left:10px;top:9px;background:none;border:0;color:#fff;font-size:24px;display:none}
+main{padding:16px}
+section{display:none}section.on{display:block}
+h3{margin:18px 0 8px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.type-grid .chip{min-width:0;flex:none;padding:12px 6px;white-space:nowrap}
+.chip{flex:1 1 0;min-width:64px;padding:12px 8px;border-radius:14px;background:var(--or2);color:var(--tx);border:2px solid transparent;text-align:center;font-size:15px;cursor:pointer;user-select:none}
+.chip.sel{background:var(--or);color:#fff}
+.loc{font-size:13px;color:var(--mut);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.loc-status{flex:1;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.loc-actions{display:flex;flex:0 0 auto;align-items:center;gap:6px}
+.loc-action{flex:0 0 auto;min-width:0;padding:8px 10px;border-radius:10px;font-size:12px;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;background:var(--or);color:#fff;font-size:17px;font-weight:700;margin-top:20px}
+.btn.alt{background:var(--bl);margin-top:10px}
+.btn.ghost{background:var(--or2);color:var(--tx);margin-top:10px}
+input[type=range]{width:100%;accent-color:var(--or)}
+.sp{display:flex;justify-content:space-between;font-size:14px}
+.note{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.6}
+.temple{background:linear-gradient(#2b1a4a,#9b2c1f);border-radius:20px;height:380px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.roof{position:absolute;top:26px;font-size:54px}
+.tube{width:110px;height:200px;background:linear-gradient(90deg,#8f1d12,#c8321f,#8f1d12);border-radius:10px 10px 18px 18px;margin-bottom:40px;position:relative;color:#ffd9a0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;letter-spacing:6px;border:3px solid #5c0f08}
+.sticks{position:absolute;bottom:225px;display:flex;gap:4px}
+.sticks i{width:8px;height:70px;background:#e8b270;border-radius:3px;display:block}
+.sticks i:nth-child(2n){height:90px}
+.shake{animation:sh .25s infinite}
+@keyframes sh{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.fall{position:absolute;left:50%;top:20%;width:36px;height:190px;margin-left:-18px;background:#e8b270;color:#7a1b10;writing-mode:vertical-rl;border-radius:4px;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:22px;animation:fl .9s ease-in forwards;opacity:0}
+@keyframes fl{0%{opacity:1;transform:translateY(-60px) rotate(0)}100%{opacity:1;transform:translateY(60px) rotate(8deg)}}
+.rcard{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.photo{height:150px;display:flex;align-items:center;justify-content:center;font-size:64px}
+.rb{padding:14px 16px}
+.rb h2{margin:0 0 6px;font-size:22px}
+.stars{color:#f59e0b;letter-spacing:2px}
+.tag{display:inline-block;background:var(--or2);border-radius:8px;padding:2px 8px;font-size:12px;margin:6px 6px 0 0}
+.meta{font-size:14px;color:var(--mut);margin-top:6px;line-height:1.7}
+.cand{margin-top:14px;font-size:13px;color:var(--mut)}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.wrap{position:relative;width:min(300px,80vw);margin:10px auto}
+canvas{width:100%;display:block}
+.ptr{position:absolute;top:-6px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:22px solid #f97316;border-bottom:0;z-index:2}
+.go{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fbbf24;border:0;font-weight:800;color:#5b3200}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.it{background:var(--or2);border-radius:16px;padding:5px 10px;font-size:14px}
+.it b{margin-left:6px;cursor:pointer;color:var(--mut)}
+.add{display:flex;gap:8px}
+.add input{flex:1;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.add button{padding:0 16px;border:0;border-radius:12px;background:var(--or);color:#fff}
+.win{text-align:center;font-size:22px;font-weight:800;margin:8px 0;min-height:32px;color:var(--or)}
+.slip{background:#fff4d6;color:#4a1a10;border:3px solid #b3261e;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center;box-shadow:0 6px 20px rgba(179,38,30,.2);position:relative}
+.slip::before{content:'';position:absolute;inset:5px;border:1px dashed #b3261e;border-radius:9px;pointer-events:none}
+.sl-h{display:inline-block;background:#b3261e;color:#ffe9b8;padding:3px 14px;border-radius:6px;font-weight:800;letter-spacing:3px;font-size:15px}
+.sl-n{font-size:20px;font-weight:800;margin:12px 0 6px}
+.sl-p{font-size:17px;line-height:1.9;letter-spacing:2px;margin:8px 0;font-weight:600}
+.sl-j{font-size:14px;line-height:1.8;text-align:left;background:rgba(179,38,30,.08);border-radius:8px;padding:10px 12px;margin-top:10px}
+.sl-y{font-size:13px;margin-top:8px;color:#8a3b2c}
+.slip.g0 .sl-h{background:#c9961a;color:#fff}
+.bwrap{display:flex;justify-content:center;gap:34px;height:130px;align-items:flex-end;padding-bottom:14px}
+.bei{width:78px;height:40px;background:linear-gradient(#e0452f,#a81f12);border-radius:40px 40px 6px 6px/40px 40px 6px 6px;box-shadow:0 6px 8px rgba(0,0,0,.25)}
+.bei.flat{background:linear-gradient(#f4b67a,#d98a4a);border-radius:6px 6px 40px 40px/6px 6px 40px 40px;transform:rotate(12deg)}
+.bei.dome{transform:rotate(-8deg)}
+.bei.toss{animation:toss .65s ease-in-out}
+@keyframes toss{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-95px) rotate(540deg)}100%{transform:translateY(0) rotate(720deg)}}
+.askq{text-align:center;font-size:17px;font-weight:700;min-height:26px;margin-top:6px}
+.lg{font-size:14px;padding:6px 10px;margin-top:6px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.lg.no span{text-decoration:line-through;color:var(--mut)}
+.lg.ok{border-color:var(--or);background:var(--or2)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2b2220;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:88vw;text-align:center}
+.toast.on{opacity:1}
+.dual{position:relative;height:34px;margin:6px 0}
+.dtrack{position:absolute;left:0;right:0;top:14px;height:6px;background:var(--bd);border-radius:3px}
+#dfill{position:absolute;height:6px;background:var(--or);border-radius:3px}
+.dual input{position:absolute;left:0;top:0;width:100%;height:34px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-runnable-track{background:transparent;height:6px}
+.dual input::-moz-range-track{background:transparent}
+.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--or);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--or);border:3px solid #fff}
+.err{outline:2px solid #ef4444;outline-offset:4px;border-radius:14px;animation:nope .35s}
+@keyframes nope{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><button id="back">‹</button>籤籤進食中</header>
+<main>
+
+<section id="s1" class="on">
+  <h3>📍 目前位置</h3>
+  <div class="loc"><span class="loc-status" id="locTxt">定位中…</span><span class="loc-actions"><button class="chip loc-action" id="relocate">重新定位</button><button class="chip loc-action" id="useDef">用長庚</button></span></div>
+  <h3>食物類型（不選＝不限）</h3>
+  <div class="type-grid" id="types"></div>
+  <h3>預算範圍　<span id="pv" style="font-weight:400;color:var(--mut)">不限</span></h3>
+  <div class="dual"><div class="dtrack"><div id="dfill"></div></div><input type="range" id="pmin" min="0" max="2000" step="10" value="0"><input type="range" id="pmax" min="0" max="2000" step="10" value="2000"></div>
+  <div class="sp" style="color:var(--mut);font-size:12px"><span>0 元</span><span>2000 元</span></div>
+  <h3>搜尋半徑</h3>
+  <div class="sp"><span>半徑</span><b><span id="rv">1.5</span> 公里</b></div>
+  <input type="range" id="radius" min="0.3" max="5" step="0.1" value="1.5">
+  <label class="note" style="display:block"><input type="checkbox" id="ign"> 測試模式：忽略營業時間（深夜或展示時用）</label>
+  <button class="btn" id="draw" disabled>🏮 開始抽籤</button>
+  <button class="btn ghost" id="wheelBtn">🙏 直接擲筊請示菜色</button>
+  <button class="btn ghost" id="loadCsvBtn" type="button">📄 載入餐廳清單 CSV</button>
+  <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+  <div class="note" id="cacheNote">正在載入餐廳資料…</div>
+  <div class="note">※ 餐廳資料來自「長庚大學活動中心餐廳清單」CSV；定位使用瀏覽器內建功能。</div>
+</section>
+
+<section id="s2">
+  <div class="temple"><div class="roof">⛩️</div><div class="sticks"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tube" id="tube">求籤筒</div></div>
+  <div class="win" id="drawMsg">搖啊搖…</div>
+</section>
+
+<section id="s3"><div id="result"></div></section>
+<div class="toast" id="toast"></div>
+
+<section id="s5">
+  <div class="bwrap"><div class="bei dome" id="b1"></div><div class="bei flat" id="b2"></div></div>
+  <div class="askq" id="askq">輸入猶豫的菜色，請神明決定</div>
+  <button class="btn" id="ask">🙏 請示神明</button>
+  <div class="win" id="wwin"></div><div id="log"></div>
+  <div class="items" id="items"></div>
+  <div class="add"><input id="newItem" placeholder="輸入讓你猶豫的菜色" maxlength="10"><button id="addBtn">加入</button></div>
+</section>
+
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)}
+function err(el){el.classList.remove('err');void el.offsetWidth;el.classList.add('err');setTimeout(()=>el.classList.remove('err'),1200)}
+const TYPES=[];
+const EMO={日式:'🍣',台式:'🍜',美式:'🍔',韓式:'🥘',義式:'🍝',小吃:'🥟',越式:'🍲'};
+let drawing=false,locBusy=true,sel={types:new Set(),prices:new Set()},loc={lat:25.0338,lng:121.3891,real:false},items=['椒麻雞','咖哩雞','滷肉飯','義大利麵'];
+let RESTAURANTS=[],DATA_READY=false;
+
+// ---- UI 條件 ----
+function renderTypes(){const root=$('#types');root.innerHTML='';TYPES.forEach(t=>{const d=document.createElement('div');d.className='chip';d.textContent=(EMO[t]||'🍽️')+' '+t;d.onclick=()=>{toggle(sel.types,t,d)};root.append(d)})}
+function inPrice(r){const lo=+$('#pmin').value,hi=+$('#pmax').value;return (lo===0&&hi===2000)||(r.price>0&&r.price>=lo&&r.price<=hi)}
+function updPrice(e){let a=+$('#pmin').value,b=+$('#pmax').value;
+  if(b-a<50){if(e&&e.target.id==='pmin')a=Math.max(0,b-50);else b=Math.min(2000,a+50);$('#pmin').value=a;$('#pmax').value=b}
+  const f=$('#dfill');f.style.left=a/20+'%';f.style.width=(b-a)/20+'%';
+  $('#pmin').style.zIndex=a>1000?3:1;
+  $('#pv').textContent=(a===0&&b===2000)?'不限':a+' – '+b+' 元'}
+$('#pmin').oninput=$('#pmax').oninput=updPrice;updPrice();
+function toggle(s,v,el){s.has(v)?s.delete(v):s.add(v);el.classList.toggle('sel')}
+$('#radius').oninput=e=>$('#rv').textContent=e.target.value;
+
+// ---- 定位 ----
+function locate(){
+  locBusy=true;$('#locTxt').textContent='定位中…';
+  if(!navigator.geolocation){fallback('此裝置不支援定位');return}
+  navigator.geolocation.getCurrentPosition(p=>{locBusy=false;loc={lat:p.coords.latitude,lng:p.coords.longitude,real:true};$('#locTxt').textContent='✅ 已取得即時定位 ('+loc.lat.toFixed(4)+', '+loc.lng.toFixed(4)+')'},
+  ()=>fallback('無法取得定位'),{timeout:8000,maximumAge:60000});
+}
+function fallback(m){locBusy=false;loc={lat:25.0338,lng:121.3891,real:false};$('#locTxt').textContent=m+'，使用預設位置：長庚大學活動中心'}
+$('#relocate').onclick=locate;locate();
+$('#useDef').onclick=()=>{loc={lat:DEF.lat,lng:DEF.lng,real:false};locBusy=false;$('#locTxt').textContent='📌 已使用預設位置：'+DEF.name;toast('已切換到'+DEF.name)};
+
+const DEF={lat:25.0338,lng:121.3891,name:'長庚大學活動中心'}; // 座標為近似值，請自行到 Google Maps 確認
+function parseCSV(text){
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'&&text[i+1]==='"'){field+='"';i++}
+      else if(c==='"')quoted=false;
+      else field+=c;
+    }else if(c==='"'&&field==='')quoted=true;
+    else if(c===','){row.push(field);field=''}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      row.push(field);rows.push(row);row=[];field='';
+    }else field+=c;
+  }
+  if(quoted)throw new Error('CSV 有未結束的引號');
+  if(field!==''||row.length){row.push(field);rows.push(row)}
+  return rows;
+}
+function parsePrice(value){
+  const amounts=(value.match(/\d+(?:\.\d+)?/g)||[]).map(Number);
+  return amounts.length?amounts.reduce((sum,n)=>sum+n,0)/amounts.length:0;
+}
+function parseHours(value){
+  const weekly=Array(7).fill(null),labels=Array(7).fill('營業時間未提供');
+  const dayIndex={'日':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6};
+  value.split(/\r?\n/).filter(Boolean).forEach(line=>{
+    const day=line.match(/^星期([一二三四五六日])\s*(.*)$/);
+    if(!day)throw new Error('營業時間格式無法辨識：'+line);
+    const index=dayIndex[day[1]],schedule=day[2].trim();
+    if(schedule==='公休'){weekly[index]=[];labels[index]='公休';return}
+    const ranges=[...schedule.matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g)];
+    if(!ranges.length)throw new Error('營業時間格式無法辨識：'+line);
+    weekly[index]=ranges.map(match=>{
+      const start=+match[1]+(+match[2])/60;
+      let end=+match[3]+(+match[4])/60;
+      if(end<=start)end+=24;
+      return[start,end];
+    });
+    labels[index]=ranges.map(match=>match[0]).join(' / ');
+  });
+  return{weekly,labels};
+}
+function loadRestaurantData(text){
+  const rows=parseCSV(text.replace(/^\uFEFF/,''));if(rows.length<2)throw new Error('CSV 沒有餐廳資料');
+  const headers=rows[0],required=['店名(name)','類型(type)','每人平均花費(price)','評分(rating)','經緯度','文字地址','Google Map 分享網址','營業時間'];
+  const indexes=required.map(name=>headers.indexOf(name));
+  const missing=required.filter((name,i)=>indexes[i]<0);
+  if(missing.length)throw new Error('CSV 缺少必要欄位：'+missing.join('、'));
+  const records=rows.slice(1).filter(r=>r.some(value=>value.trim())).map((r,i)=>{
+    const line=i+2;if(r.length<headers.length)throw new Error('第 '+line+' 列欄位不足');
+    const value=name=>r[indexes[required.indexOf(name)]].trim();
+    const name=value('店名(name)'),type=value('類型(type)'),coordinates=value('經緯度').split(',').map(Number);
+    const rating=Number(value('評分(rating)')),price=parsePrice(value('每人平均花費(price)'));
+    if(!name||!type||coordinates.length!==2||coordinates.some(n=>!Number.isFinite(n))||!Number.isFinite(rating)||rating<1||rating>5)
+      throw new Error('第 '+line+' 列的店名、類型、座標或評分無效');
+    const hours=parseHours(value('營業時間')),url=value('Google Map 分享網址');
+    return{id:type+name+line,name,type,price,priceLabel:value('每人平均花費(price)'),rating,lat:coordinates[0],lng:coordinates[1],
+      addr:value('文字地址'),url:/^https?:\/\//i.test(url)?url:'',weekly:hours.weekly,hoursLabel:hours.labels};
+  });
+  if(!records.length)throw new Error('CSV 沒有有效的餐廳資料');
+  RESTAURANTS=records;TYPES.splice(0,TYPES.length,...new Set(records.map(r=>r.type)));renderTypes();
+  DATA_READY=true;$('#draw').disabled=false;
+  $('#cacheNote').textContent='📋 已載入 CSV 餐廳資料：共 '+records.length+' 間';
+}
+function getRestaurants(){return RESTAURANTS}
+$('#loadCsvBtn').onclick=()=>$('#csvFile').click();
+$('#csvFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{loadRestaurantData(await file.text());toast('已載入 '+RESTAURANTS.length+' 間餐廳')}
+  catch(error){console.error('餐廳 CSV 載入失敗',error);$('#cacheNote').textContent='餐廳 CSV 載入失敗：'+error.message;toast('餐廳資料載入失敗')}
+  e.target.value='';
+};
+async function autoLoadRestaurants(){
+  if(location.protocol==='file:'){
+    $('#cacheNote').textContent='本機開啟時請按「載入餐廳清單 CSV」選取資料檔';
+    return;
+  }
+  try{
+    const response=await fetch('./長庚大學活動中心餐廳清單f.csv');
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    loadRestaurantData(await response.text());
+  }catch(error){
+    console.error('餐廳 CSV 自動載入失敗',error);
+    $('#cacheNote').textContent='無法自動載入 CSV：'+error.message+'。請按「載入餐廳清單 CSV」選取資料檔';
+  }
+}
+autoLoadRestaurants();
+function distM(a,b){const R=6371000,t=Math.PI/180,dl=(b.lat-a.lat)*t,dg=(b.lng-a.lng)*t;
+  const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function isOpen(r){
+  if($('#ign').checked)return true;
+  const d=new Date(),h=d.getHours()+d.getMinutes()/60,today=r.weekly[d.getDay()];
+  if(today===null)return true;
+  const yesterday=r.weekly[(d.getDay()+6)%7]||[];
+  return today.some(([open,close])=>h>=open&&h<close)||yesterday.some(([open,close])=>close>24&&h+24>=open&&h+24<close);
+}
+function fmtH(h){h%=24;return String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round((h%1)*60)).padStart(2,'0')}
+
+// ---- 加權抽籤（開發者可調整 WEIGHT）----
+const WEIGHT=r=>Math.pow(r.rating,3)/(1+r.dist/1500);
+function pick(){
+  const rad=+$('#radius').value*1000;
+  let c=getRestaurants().map(r=>({...r,dist:distM(loc,r)})).filter(r=>r.dist<=rad&&isOpen(r)
+    &&(!sel.types.size||sel.types.has(r.type))&&inPrice(r));
+  if(!c.length)return{c:[],w:null};
+  const tot=c.reduce((s,r)=>s+WEIGHT(r),0);let x=Math.random()*tot;
+  for(const r of c){x-=WEIGHT(r);if(x<=0)return{c,w:r}}
+  return{c,w:c[c.length-1]};
+}
+
+// ---- 美食籤詩 ----
+const GRADES=[{n:'上上籤',m:'大吉',min:85},{n:'上吉籤',m:'上吉',min:75},{n:'中吉籤',m:'中吉',min:65},{n:'小吉籤',m:'小吉',min:55},{n:'末吉籤',m:'末吉',min:0}];
+const POEM={日式:['一碗清湯洗塵勞，刀工細處見真章','魚鮮飯暖心自定，慢嚼方知福氣長'],台式:['滷香入夢飯三碗，熱湯暖胃解千愁','古早滋味不須問，一口人間是煙火'],美式:['大口吃肉氣如虹，放肆一餐勝千言','油香四溢風雲起，今朝快意且從容'],韓式:['微辣開胃添意氣，小菜成雙福自來','石鍋滾滾情更熱，一勺入喉萬事通'],義式:['麵條輕捲如緣分，慢享時光勝黃金','醬香繞舌春風至，今日好運正當時'],小吃:['街邊一味藏真趣，邊走邊吃樂逍遙','小小一份大歡喜，平凡之處有驚喜']};
+const YI={日式:'細嚼慢嚥、靜心用餐',台式:'來碗熱湯、飯加滷汁',美式:'大口吃肉、放肆一次',韓式:'微辣開胃、多配小菜',義式:'捲起麵條、慢享時光',小吃:'邊走邊吃、多點一樣'};
+const ADV={日式:'補充鮮味',台式:'補充古早味',美式:'補充熱量',韓式:'補充辣勁',義式:'補充香料與靈感',小吃:'補充街頭活力'};
+const EFF=['破除午后沉悶','治癒一整週的疲憊','讓運勢小幅回升','帶來意外的好心情','讓今天剩下的時間都順利'];
+const JI=['忌邊吃邊滑手機到飯涼','忌吃一半反悔想換店','忌點太少後悔','忌趕時間囫圇吞棗'];
+function hs(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x}
+// 籤等分數：評分 70 分 + 距離 30 分（超過 5 公里得 0 分），滿分 100
+function score(r){const a=Math.round(70*Math.min(r.rating,5)/5),d=Math.round(30*Math.max(0,1-r.dist/5000));return{a,d,total:a+d}}
+function fortune(r){
+  const h=hs(r.id),sc=score(r),gi=GRADES.findIndex(g=>sc.total>=g.min),g=GRADES[gi];
+  const type=POEM[r.type]?r.type:'小吃';
+  return{no:h%60+1,sc,grade:g,gi,poem:POEM[type][h%2],yi:YI[type],adv:ADV[type],eff:EFF[h%EFF.length],ji:JI[h%JI.length]};
+}
+
+// ---- 畫面切換 ----
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  $('#back').style.display=id==='s1'||id==='s2'?'none':'block';window.scrollTo(0,0)}
+$('#back').onclick=()=>show('s1');
+
+$('#draw').onclick=()=>{
+  unlockAudio('shake');
+  if(drawing)return;
+  if(!DATA_READY){toast('請先載入餐廳清單 CSV');return}
+  if(locBusy){toast('定位中，請稍候幾秒…');return}
+  drawing=true;
+  show('s2');playSfx('shake');$('#tube').classList.add('shake');$('#drawMsg').textContent='搖啊搖…';
+  document.querySelectorAll('.fall').forEach(e=>e.remove());
+  const res=pick();
+  setTimeout(()=>{stopSfx('shake');playSfx('stick');$('#tube').classList.remove('shake');$('#drawMsg').textContent='籤出來了！';
+    const f=document.createElement('div');f.className='fall';f.textContent=res.w?'第'+fortune(res.w).no+'籤':'空';$('.temple').append(f)},1800);
+  setTimeout(()=>render(res),2900);
+};
+
+function render(res){drawing=false;
+  const el=$('#result');show('s3');
+  if(!res.w){el.innerHTML='<div class="empty">😢 附近沒有符合條件且營業中的餐廳<br>試試放寬價格、類型或加大半徑</div><button class="btn" onclick="show(\'s1\')">調整條件</button>';return}
+  const r=res.w,full=Math.round(r.rating);
+  const nav=(r.url&&r.url.startsWith('http'))?r.url:'https://www.google.com/maps/dir/?api=1&destination='+r.lat+','+r.lng+'&travelmode=walking';
+  const safe=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const F=fortune(r);
+  el.innerHTML=`<div class="slip g${F.gi===0?0:1}"><div class="sl-h">第 ${F.no} 籤 ・ ${F.grade.n}</div>
+  <div class="sl-n">抽中：${safe(r.name)}</div><div class="sl-y">籤運指數 ${F.sc.total}／100（評分 ${F.sc.a}＋距離 ${F.sc.d}）</div><div class="sl-p">${F.poem.replace('，','<br>')}</div>
+  <div class="sl-j"><b>解曰：</b>今日宜${F.adv}，此店為${F.grade.m}，前往能${F.eff}。</div>
+  <div class="sl-y">宜：${F.yi}　｜　${F.ji}</div></div>
+  <div class="rcard"><div class="photo" style="background:linear-gradient(135deg,#fdba74,#fb923c)">${EMO[r.type]||'🍽️'}</div>
+  <div class="rb"><h2>${safe(r.name)}</h2><div><span class="stars">${'★'.repeat(full)+'☆'.repeat(5-full)}</span> ${r.rating} 分</div>
+  <span class="tag">${safe(r.type)}</span><span class="tag">${r.priceLabel?'每人 '+safe(r.priceLabel):'價格未標示'}</span><span class="tag">🟢 營業中</span>
+  <div class="meta">📍 ${safe(r.addr)}<br>🚶 直線距離 ${(r.dist/1000).toFixed(2)} 公里<br>🕒 今日 ${safe(r.hoursLabel[new Date().getDay()])}</div></div></div>
+  <div class="cand">本次符合條件的候選共 ${res.c.length} 間，依評分與距離加權抽出。</div>
+  <button class="btn" id="navBtn">🧭 導航（開啟 Google Maps）</button>
+  
+  <button class="btn ghost" onclick="$('#draw').click()">🔄 再抽一次</button>
+  <button class="btn ghost" onclick="openWheel()">🙏 猶豫菜色？請示神明</button>`;
+  $('#navBtn').onclick=()=>window.open(nav,'_blank','noopener');
+}
+
+// ---- 菜色輪盤 ----
+const COL=['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#f97316','#14b8a6','#ec4899'];
+let ang=0,spinning=false;
+function openWheel(){show('s5');$('#wwin').textContent='';$('#log').innerHTML='';$('#askq').textContent='輸入猶豫的菜色，請神明決定';listItems()}
+$('#wheelBtn').onclick=openWheel;
+function listItems(){const b=$('#items');b.innerHTML='';items.forEach((t,i)=>{const d=document.createElement('span');d.className='it';d.textContent=t;
+  const x=document.createElement('b');x.textContent='×';x.onclick=()=>{if(asking){toast('神明請示中，請稍候');return}items.splice(i,1);listItems();drawWheel()};d.append(x);b.append(d)})}
+$('#addBtn').onclick=add;$('#newItem').onkeydown=e=>{if(e.key==='Enter')add()};
+function add(){
+  if(asking){toast('神明請示中，請稍候');return}
+  const v=$('#newItem').value.trim();
+  if(!v){toast('請先輸入菜色名稱');err($('.add'));return}
+  if(items.includes(v)){toast('「'+v+'」已經在清單裡了');return}
+  if(items.length>=12){toast('最多 12 個菜色，請先刪除幾個');return}
+  items.push(v);$('#newItem').value='';listItems();drawWheel();
+}
+function drawWheel(){}
+// ---- 擲筊 ----
+let ac,asking=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SFX={shake:'sound/shake.mp3',stick:'sound/stick.mp3',knock:'sound/knock.mp3',click:'sound/click.mp3'};
+const sfxPool={},activeSfx={};
+Object.keys(SFX).forEach(name=>{
+  const a=sfxPool[name]=new Audio();
+  a.preload='auto';
+  a.src=SFX[name];
+  a.load();
+});
+function playSfx(name,duration){
+  const src=SFX[name];if(!src)return false;
+  try{
+    const base=sfxPool[name]||(sfxPool[name]=new Audio(src));
+    const a=base.cloneNode();a.currentTime=0;a.muted=false;
+    const active=activeSfx[name]||(activeSfx[name]=new Set());
+    active.add(a);
+    a.addEventListener('ended',()=>active.delete(a),{once:true});
+    a.play().catch(()=>active.delete(a));
+    if(duration>0)setTimeout(()=>{if(active.has(a)){a.pause();a.currentTime=0;active.delete(a)}},duration);
+    return true;
+  }catch(e){return false}
+}
+function stopSfx(name){
+  try{
+    const active=activeSfx[name];
+    if(active){active.forEach(a=>{a.pause();a.currentTime=0});active.clear()}
+    if(sfxPool[name])sfxPool[name].pause();
+  }catch(e){}
+}
+function unlockAudio(skipName){
+  Object.keys(SFX).forEach(name=>{
+    if(name===skipName)return;
+    const a=sfxPool[name]||(sfxPool[name]=new Audio(SFX[name]));
+    try{
+      a.muted=true;
+      a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});
+    }catch(e){a.muted=false}
+  });
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+}
+function knock(){if(playSfx('knock',1000))return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(300,t+.06);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.16)}catch(e){}}
+async function tossOnce(){
+  ['#b1','#b2'].forEach(s=>{const e=$(s);e.classList.remove('toss');void e.offsetWidth;e.classList.add('toss')});
+  await sleep(650);knock();setTimeout(knock,90);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
+  const a=Math.random()<.5,b=Math.random()<.5;
+  $('#b1').className='bei '+(a?'flat':'dome');$('#b2').className='bei '+(b?'flat':'dome');
+  await sleep(350);
+  return a!==b?'聖':(a&&b?'笑':'陰');
+}
+const NO=['神明搖頭了','這個不行','祂說今天不宜'];
+$('#ask').onclick=async()=>{
+  unlockAudio();
+  if(asking)return;
+  if(items.length<2){$('#wwin').textContent='至少放 2 個菜色才能請示';return}
+  asking=true;$('#ask').disabled=true;$('#wwin').textContent='';$('#log').innerHTML='';
+  const order=[...items].sort(()=>Math.random()-.5);let win=null,forced=false;
+  for(let i=0;i<order.length&&!win;i++){
+    const it=order[i];$('#askq').textContent='請問神明：今天吃「'+it+'」可以嗎？';
+    const row=document.createElement('div');row.className='lg';$('#log').append(row);
+    let res=await tossOnce();
+    if(res==='笑'){row.textContent=it+'　笑筊：神明笑了，再擲一次';await sleep(500);res=await tossOnce();if(res==='笑')res='陰'}
+    const s=document.createElement('span');s.textContent=it;row.textContent='';row.append(s);
+    if(res==='聖'){win=it;row.classList.add('ok');row.append(' ✅ 聖筊：神明同意！')}
+    else{row.classList.add('no');row.append(' ❌ 陰筊：'+NO[Math.floor(Math.random()*NO.length)])}
+  }
+  if(!win){win=order[order.length-1];forced=true}
+  $('#askq').textContent=forced?'神明說：你心裡早就有答案了':'神明已蓋章';
+  $('#wwin').textContent=forced?'緣分到了，就是「'+win+'」':'🎉 聖筊！今天吃「'+win+'」';
+  asking=false;$('#ask').disabled=false;$('#ask').textContent='🙏 再問一次';
+};
+function drawWheelOld(){
+  const c=$('#cv'),x=c.getContext('2d'),n=items.length,R=290;x.clearRect(0,0,600,600);
+  if(n<2){x.fillStyle='#888';x.font='28px sans-serif';x.textAlign='center';x.fillText('至少需要 2 個選項',300,300);return}
+  x.save();x.translate(300,300);x.rotate(ang);
+  const a=2*Math.PI/n;
+  items.forEach((t,i)=>{x.beginPath();x.moveTo(0,0);x.arc(0,0,R,i*a,(i+1)*a);x.fillStyle=COL[i%COL.length];x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
+    x.save();x.rotate(i*a+a/2);x.fillStyle='#fff';x.font='bold 32px sans-serif';x.textAlign='right';x.fillText(t,R-24,11);x.restore()});
+  x.restore();x.beginPath();x.arc(300,300,R+4,0,7);x.lineWidth=10;x.strokeStyle='#fbbf24';x.stroke();
+}
+function spinOld(){
+  if(spinning||items.length<2)return;spinning=true;$('#wwin').textContent='';
+  const start=ang,total=Math.PI*2*(5+Math.random()*3)+Math.random()*6.28,t0=performance.now(),D=4000;
+  (function f(t){const p=Math.min((t-t0)/D,1);ang=start+total*(1-Math.pow(1-p,3));drawWheel();
+    if(p<1)requestAnimationFrame(f);else{spinning=false;
+      const n=items.length,a=2*Math.PI/n,pos=((-Math.PI/2-ang)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+      $('#wwin').textContent='🎉 '+items[Math.floor(pos/a)]}})(t0);
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.chip');
+  if(!t||t.id==='draw'||t.id==='ask')return;
+  playSfx('click');
+});
+</script>
+</body>
+</html>
