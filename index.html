@@ -126,7 +126,7 @@ canvas{width:100%;display:block}
   <button class="btn ghost" id="loadCsvBtn" type="button">📄 載入餐廳清單 CSV</button>
   <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
   <div class="note" id="cacheNote">正在載入餐廳資料…</div>
-  <div class="note">※ 餐廳資料來自「長庚大學活動中心餐廳清單」CSV；定位使用瀏覽器內建功能。</div>
+  <div class="note">※ 餐廳資料來自「長庚大學活動中心5km餐廳清單」CSV；定位使用瀏覽器內建功能。</div>
 </section>
 
 <section id="s2">
@@ -192,7 +192,7 @@ function updateSpec(round){
 $('#specStep').onchange=e=>updateSpec(+e.target.value);
 updateSpec(1);
 const TYPES=[];
-const EMO={日式:'🍣',台式:'🍜',美式:'🍔',韓式:'🥘',義式:'🍝',小吃:'🥟',越式:'🍲'};
+const EMO={咖啡廳:'☕',火鍋:'🍲',小吃:'🥟',便當:'🍱',早午餐:'🍳',日式:'🍣',義式:'🍝',台式:'🍜',牛排:'🥩',素食:'🥗',港式:'🥢',私房料理:'🍽️',泰式:'🌶️',健康餐:'🥗',越式:'🍲',韓式:'🥘',其他:'🍽️',美式:'🍔'};
 let drawing=false,locBusy=true,sel={types:new Set(),prices:new Set()},loc={lat:25.0338,lng:121.3891,real:false},items=['椒麻雞','咖哩雞','滷肉飯','義大利麵'];
 let RESTAURANTS=[],DATA_READY=false;
 
@@ -275,7 +275,7 @@ function loadRestaurantData(text){
   const records=rows.slice(1).filter(r=>r.some(value=>value.trim())).map((r,i)=>{
     const line=i+2;if(r.length<headers.length)throw new Error('第 '+line+' 列欄位不足');
     const value=name=>r[indexes[required.indexOf(name)]].trim();
-    const name=value('店名(name)'),type=value('類型(type)'),coordinates=value('經緯度').split(',').map(Number);
+    const name=value('店名(name)'),type=value('類型(type)')||'其他',coordinates=value('經緯度').split(',').map(Number);
     const rating=Number(value('評分(rating)')),price=parsePrice(value('每人平均花費(price)'));
     if(!name||!type||coordinates.length!==2||coordinates.some(n=>!Number.isFinite(n))||!Number.isFinite(rating)||rating<1||rating>5)
       throw new Error('第 '+line+' 列的店名、類型、座標或評分無效');
@@ -303,7 +303,7 @@ async function autoLoadRestaurants(){
     return;
   }
   try{
-    const response=await fetch('./長庚大學活動中心餐廳清單f.csv');
+    const response=await fetch('./長庚大學活動中心5km餐廳清單z.csv');
     if(!response.ok)throw new Error('HTTP '+response.status);
     loadRestaurantData(await response.text());
   }catch(error){
@@ -338,23 +338,44 @@ function pick(){
 // ---- 美食籤詩 ----
 const GRADES=[{n:'上上籤',m:'大吉',min:85},{n:'上吉籤',m:'上吉',min:75},{n:'中吉籤',m:'中吉',min:65},{n:'小吉籤',m:'小吉',min:55},{n:'末吉籤',m:'末吉',min:0}];
 const POEM={
+  咖啡廳:['一縷咖香醒心意，片刻閒情好運來','窗邊慢坐聽時光，香氣相伴福滿懷'],
+  火鍋:['暖湯沸起迎好運，圍爐共食福自來','蔬肉相和情意暖，今朝飽足心開懷'],
+  便當:['一盒豐盛添元氣，安心飽足步從容','飯香菜色皆如意，今日做事有好風'],
+  早午餐:['晨光午後皆相宜，慢享一餐好運隨','蛋香麵包添朝氣，新的一天事順遂'],
   日式:['和風清雅添心定，慢享此刻自安然','一席風味隨心選，細品時光福自來'],
   台式:['巷口人情添暖意，尋常滋味最安心','人間煙火迎客至，一席好味福自來'],
   美式:['自在風格添快意，開懷一餐勝千言','今日放鬆隨心選，好心情伴自在行'],
+  牛排:['火候恰好添喜氣，豐盛一餐滿心懷','香煎滋味迎佳運，滿載元氣向前行'],
+  素食:['清蔬淡雅添安泰，一口清新福自來','素味相逢心自在，身輕意定好運開'],
+  港式:['茶香點心添歡喜，老味新嘗福自來','飲茶相聚人情暖，今日從容事事宜'],
   韓式:['鮮明風味添意氣，相聚歡欣福自來','熱鬧滋味情更暖，從容一餐萬事通'],
   義式:['異國風情添雅興，慢享時光勝黃金','香氣相伴春風至，今日好運正當時'],
   小吃:['尋常一味藏真趣，用心品味樂逍遙','一席相逢添歡喜，平凡之處有驚喜'],
+  私房料理:['匠心巧手藏驚喜，一席佳餚福自來','家常滋味添新意，慢品之間好運開'],
+  泰式:['酸辣交融開胃意，異國風味帶喜來','香料輕揚添活力，今日所求皆順心'],
+  健康餐:['均衡一味養精神，清爽入口運漸開','蔬果相和添活力，身心安穩福常在'],
   越式:['越地風情添新意，從容品味好心情','一席越味迎佳客，歡喜相伴納吉祥'],
   通用:['一餐一味皆自在，從容品味好心情','尋常相逢添歡喜，今日好運正當時']
 };
 const YI={
+  咖啡廳:'啜飲咖香、稍作歇息',火鍋:'趁熱圍爐、與人共享',
+  便當:'均衡搭配、安心飽足',早午餐:'放慢步調、享受晨光',
   日式:'感受和風、從容品味',台式:'依心挑選、慢慢品味',美式:'隨心選擇、自在享用',
+  牛排:'細品火候、補足元氣',素食:'品味清蔬、輕鬆無負擔',
+  港式:'配杯好茶、共享點心',
   韓式:'感受韓風、與人共享',義式:'細品風味、慢享時光',小吃:'按喜好挑選、輕鬆用餐',
+  私房料理:'細嚐巧思、享受驚喜',泰式:'感受酸香、開胃品味',
+  健康餐:'均衡飲食、照顧身心',
   越式:'感受越式風味、從容品味',通用:'依心挑選、從容用餐'
 };
 const ADV={
+  咖啡廳:'享受片刻閒情',火鍋:'共享圍爐暖意',
+  便當:'補足每日元氣',早午餐:'迎接自在晨光',
   日式:'感受和風雅趣',台式:'尋得熟悉滋味',美式:'享受自在時光',韓式:'感受韓風熱情',
-  義式:'品味異國風情',小吃:'享受尋常好味',越式:'品味越式風情',通用:'依心而食'
+  牛排:'品嚐豐盛滋味',素食:'感受清新自在',港式:'共享茶點情誼',
+  義式:'品味異國風情',小吃:'享受尋常好味',越式:'品味越式風情',
+  私房料理:'發掘主廚巧思',泰式:'感受酸香活力',健康餐:'養成均衡好習慣',
+  通用:'依心而食'
 };
 const EFF=['破除午后沉悶','治癒一整週的疲憊','讓運勢小幅回升','帶來意外的好心情','讓今天剩下的時間都順利'];
 const JI=['忌邊吃邊滑手機到飯涼','忌吃一半反悔想換店','忌點太少後悔','忌趕時間囫圇吞棗'];
